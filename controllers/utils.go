@@ -2,7 +2,7 @@ package controllers
 
 import (
 	"context"
-	"fmt"
+	"crypto/subtle"
 	"log"
 	"net/http"
 	"time"
@@ -12,11 +12,21 @@ import (
 	"github.com/mailgun/mailgun-go/v4"
 )
 
+// logSecretHeader carries LOG_SECRET on requests to /api/utils/log.
+const logSecretHeader = "X-Log-Secret"
+
 type UtilsController struct {
+	// send emails a log message. It's a field so tests can replace Mailgun.
+	send func(subject, body string) error
+	// secret returns LOG_SECRET. A field so tests can set it.
+	secret func() string
 }
 
 func NewUtilsController(views fiber.Router, api fiber.Router) *UtilsController {
-	ac := &UtilsController{}
+	ac := &UtilsController{
+		send:   sendLogEmail,
+		secret: func() string { return utils.GetConfig().LogSecret },
+	}
 	ac.registerApiRoutes(api)
 
 	return ac
@@ -32,35 +42,44 @@ type EmailLogBody struct {
 	Body    string `json:"body"`
 }
 
+// authorized reports whether the request carries the right LOG_SECRET. With no
+// secret configured nothing is authorized, so the endpoint is off by default.
+func (c *UtilsController) authorized(ctx *fiber.Ctx) bool {
+	secret := c.secret()
+	if secret == "" {
+		return false
+	}
+	return subtle.ConstantTimeCompare([]byte(ctx.Get(logSecretHeader)), []byte(secret)) == 1
+}
+
 func (c *UtilsController) emailLog(ctx *fiber.Ctx) error {
-	body := new(EmailLogBody)
-	err := ctx.BodyParser(body)
-	if err != nil {
-		log.Fatal(err)
+	if !c.authorized(ctx) {
+		return ctx.SendStatus(http.StatusNotFound)
 	}
 
+	body := new(EmailLogBody)
+	if err := ctx.BodyParser(body); err != nil {
+		log.Println("utils log: failed to parse body:", err)
+		return ctx.SendStatus(http.StatusBadRequest)
+	}
+
+	if err := c.send(body.Subject, body.Body); err != nil {
+		log.Println("utils log: send failed:", err)
+		return ctx.SendStatus(http.StatusInternalServerError)
+	}
+
+	return ctx.SendStatus(http.StatusNoContent)
+}
+
+func sendLogEmail(subject, body string) error {
 	config := utils.GetConfig()
 
 	mg := mailgun.NewMailgun(config.MgDomain, config.MgApiKey)
-	sender := "Email Logging <logs@derekgarnett.com>"
-	subject := body.Subject
-	emailBody := body.Body
-	recipient := config.RecipientEmail
+	message := mg.NewMessage("Email Logging <logs@derekgarnett.com>", subject, body, config.RecipientEmail)
 
-	// The message object allows you to add attachments and Bcc recipients
-	message := mg.NewMessage(sender, subject, emailBody, recipient)
-
-	mgCtx, cancel := context.WithTimeout(context.Background(), time.Second*10)
+	ctx, cancel := context.WithTimeout(context.Background(), time.Second*10)
 	defer cancel()
 
-	// Send the message with a 10 second timeout
-	resp, id, err := mg.Send(mgCtx, message)
-
-	if err != nil {
-		log.Fatal(err)
-	}
-
-	fmt.Printf("ID: %s Resp: %s\n", id, resp)
-
-	return ctx.SendStatus(http.StatusNoContent)
+	_, _, err := mg.Send(ctx, message)
+	return err
 }
