@@ -9,6 +9,11 @@ templ ContactForm() {
     hx-target="#successMessage"
     hx-swap="textContent"
   >
+    <!-- Honeypot: off screen, skipped by keyboard and screen readers -->
+    <div style="position:absolute;left:-9999px" aria-hidden="true">
+      <label for="company_url">Leave this empty</label>
+      <input type="text" id="company_url" name="company_url" tabindex="-1" autocomplete="off"/>
+    </div>
     <!-- Name Input -->
     <div class="mb-4">
       <label for="name" class="block text-gray-700 font-bold mb-2">Name</label>
@@ -16,6 +21,7 @@ templ ContactForm() {
         type="text"
         id="name"
         name="name"
+        maxlength="100"
         class="w-full px-3 py-2 border rounded-md focus:outline-none focus:border-cyan-500"
         required
       />
@@ -30,6 +36,7 @@ templ ContactForm() {
           type="email"
           id="email"
           name="email"
+          maxlength="200"
           class="w-full px-3 py-2 border rounded-md focus:outline-none focus:border-cyan-500"
         />
       </div>
@@ -42,6 +49,7 @@ templ ContactForm() {
           type="tel"
           id="phone"
           name="phone"
+          maxlength="40"
           class="w-full px-3 py-2 border rounded-md focus:outline-none focus:border-cyan-500"
         />
       </div>
@@ -56,6 +64,8 @@ templ ContactForm() {
         id="message"
         name="message"
         rows="4"
+        maxlength="5000"
+        required
         class="w-full px-3 py-2 border rounded-md focus:outline-none focus:border-cyan-500"
       ></textarea>
     </div>
@@ -71,8 +81,11 @@ templ ContactForm() {
     </div>
   </form>
 
+  <!-- htmx skips error responses by default, and fires this on the target -->
   <div
     id="successMessage"
+    role="status"
+    hx-on="htmx:beforeSwap: event.detail.shouldSwap = true"
     class="container mx-auto text-center text-cyan-600 font-bold"
   >
     <!-- Thank you for reaching out! I will get back to you soon. -->

@@ -1,16 +1,23 @@
 package main
 
 import (
+	"embed"
 	"fmt"
 	"log"
+	"net/http"
 	"time"
 
 	"github.com/drkgrntt/htmx-test/controllers"
 	"github.com/drkgrntt/htmx-test/database"
 	"github.com/drkgrntt/htmx-test/utils"
 	"github.com/gofiber/fiber/v2"
+	"github.com/gofiber/fiber/v2/middleware/filesystem"
+	"github.com/gofiber/fiber/v2/middleware/recover"
 	// "github.com/gofiber/template/html/v2"
 )
+
+//go:embed static
+var staticFiles embed.FS
 
 func main() {
 	config, err := utils.LoadConfig(".")
@@ -26,8 +33,16 @@ func main() {
 		PassLocalsToViews: true,
 	})
 
+	// A panic in one request must not take the whole site down.
+	app.Use(recover.New())
+
+	app.Use("/static", filesystem.New(filesystem.Config{
+		Root:       http.FS(staticFiles),
+		PathPrefix: "static",
+		MaxAge:     86400,
+	}))
+
 	app.Use(func(c *fiber.Ctx) error {
-		c.Locals("IsAdmin", config.Environment == "development")
 		c.Locals("Year", time.Now().Year())
 		c.Locals("Environment", config.Environment)
 		return c.Next()

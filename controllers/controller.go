@@ -32,7 +32,6 @@ func (c *Controller) registerRoutes(app *fiber.App) {
 
 	NewLandingController(views, api)
 	NewContactController(views, api)
-	NewBlogController(views, api)
 	NewUtilsController(views, api)
 	NewMailController(views, api)
 

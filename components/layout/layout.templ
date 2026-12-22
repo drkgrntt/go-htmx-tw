@@ -16,14 +16,6 @@ templ Render(c *fiber.Ctx) {
 			<script src="https://unpkg.com/htmx.org@1.9.6" integrity="sha384-FhXw7b6AlE/jyjlZH5iHa/tTe9EpJ1Y55RjcgPbjeWMskSxZt1v9qkxLJWNJaGni" crossorigin="anonymous"></script>
 			<!-- Tailwind -->
 			<script src="https://cdn.tailwindcss.com"></script>
-			<!-- MD Editor -->
-			<link
-				rel="stylesheet"
-				href="https://cdn.jsdelivr.net/npm/easymde/dist/easymde.min.css"
-			/>
-			<script src="https://cdn.jsdelivr.net/npm/easymde/dist/easymde.min.js"></script>
-			<!-- MD Renderer -->
-			<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 		</head>
 		<body class="font-sans bg-gray-100">
 			@Header(c)
@@ -43,9 +35,6 @@ templ Header(c *fiber.Ctx) {
 				class="container mx-auto flex justify-end items-center gap-2 flex-1"
 			>
 				<a href="#contact">Contact</a>
-				if c.Locals("IsAdmin") == true {
-					<a href="/blog">Thoughts</a>
-				}
 			</span>
 		</div>
 	</nav>

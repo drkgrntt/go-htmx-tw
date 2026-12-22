@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-The Go backend for derekgarnett.com — a Fiber (`gofiber/fiber/v2`) server rendering `templ` components server-side, sprinkled with HTMX on the frontend and Tailwind (via CDN script, no build step) for styling. It serves a personal landing page, tech/music sub-pages, a contact form (emails via Mailgun), a simple blog with an admin-only create/edit flow, and an email reply-relay (see below) that lets `*@derekgarnett.com` aliases forward to a personal inbox and reply back out without exposing it.
+The Go backend for derekgarnett.com — a Fiber (`gofiber/fiber/v2`) server rendering `templ` components server-side, sprinkled with HTMX on the frontend and Tailwind (via CDN script, no build step) for styling. It serves a personal landing page, a `/tech` page for recruiters, a contact form (emails via Mailgun), and an email reply-relay (see below) that lets `*@derekgarnett.com` aliases forward to a personal inbox and reply back out without exposing it.
 
 ## Commands
 
@@ -48,7 +48,7 @@ Treat updating `CLAUDE.md` and `docs/` as part of finishing a change that touche
 
 ## Configuration
 
-Environment variables (see `.env`, not committed) are loaded once into a package-level `Config` singleton by `utils.LoadConfig` and read anywhere via `utils.GetConfig()`. Key vars: `PORT`, `ENVIRONMENT` (`development` unlocks `/routes` and blog write endpoints), `MG_DOMAIN`/`MG_API_KEY`/`MG_WEBHOOK_SIGNING_KEY`/`RECIPIENT_EMAIL` (Mailgun), `DB_HOST`/`DB_PORT`/`DB_NAME`/`DB_USER`/`DB_PASSWORD`.
+Environment variables (see `.env`, not committed) are loaded once into a package-level `Config` singleton by `utils.LoadConfig` and read anywhere via `utils.GetConfig()`. Key vars: `PORT`, `ENVIRONMENT` (`development` unlocks `/routes`), `MG_DOMAIN`/`MG_API_KEY`/`MG_WEBHOOK_SIGNING_KEY`/`RECIPIENT_EMAIL` (Mailgun), `DB_HOST`/`DB_PORT`/`DB_NAME`/`DB_USER`/`DB_PASSWORD`.
 
 `MG_WEBHOOK_SIGNING_KEY` is the account's **HTTP webhook signing key** (Mailgun dashboard → Account Settings → API Security) — a distinct secret from `MG_API_KEY`, used only to verify inbound webhook requests (see below). Don't confuse it with `MG_API_KEY`: Mailgun signs webhooks with the former, not the latter, and mailgun-go's own `VerifyWebhookSignature` helper checks against the API key, so it can't be used here — `controllers/mail.go` verifies the HMAC itself.
 
@@ -56,14 +56,14 @@ Environment variables (see `.env`, not committed) are loaded once into a package
 
 Request flow: `main.go` → `controllers.InitializeControllers` → per-feature `*Controller` → `handlers` (render templ pages) or inline controller logic (form parsing, DB writes, Mailgun sends).
 
-- **`controllers/`** — one file per feature area (`landing`, `blog`, `contact`, `utils`). Each defines a `New*Controller(views, api fiber.Router)` that registers both HTML view routes (under `views`, the root group) and JSON/form API routes (under `api`, mounted at `/api`). `controller.go` wires them all together in `registerRoutes` and also exposes `/metrics` (Fiber monitor) and, non-production only, `/routes` (dumps the full route table as JSON).
+- **`controllers/`** — one file per feature area (`landing`, `contact`, `utils`). Each defines a `New*Controller(views, api fiber.Router)` that registers both HTML view routes (under `views`, the root group) and JSON/form API routes (under `api`, mounted at `/api`). `controller.go` wires them all together in `registerRoutes` and also exposes `/metrics` (Fiber monitor) and, non-production only, `/routes` (dumps the full route table as JSON).
 - **`handlers/`** — thin adapters that call into `templ` components and wrap them via `adaptor.HTTPHandler(templ.Handler(...))` to satisfy Fiber's handler signature. Controllers call handlers to render full pages; handlers take no persistence responsibility themselves.
-- **`components/`** — `templ` templates, one subdirectory per feature (`layout`, `landing`, `tech`, `music`, `blog`, `contact`). Each `.templ` file has a generated `*_templ.go` sibling — **never edit the generated file directly**; edit the `.templ` and run `templ generate`. `layout.Render(c)` is the shared page shell (nav, HTMX/Tailwind/EasyMDE CDN scripts, footer) that every page component wraps itself in.
-- **`models/`** — plain structs with `db:"..."` struct tags for `sqlx` scanning, plus view-helper methods (e.g. `Blog.ContentPreview()`, `Blog.IsPublished()`) called directly from templates.
+- **`components/`** — `templ` templates, one subdirectory per feature (`layout`, `landing`, `tech`, `contact`). Each `.templ` file has a generated `*_templ.go` sibling — **never edit the generated file directly**; edit the `.templ` and run `templ generate`. `layout.Render(c)` is the shared page shell (nav, HTMX/Tailwind CDN scripts, footer) that `/tech` wraps itself in. The home page (`components/landing`) is a standalone document with its own CSS and no Tailwind. Images live in `static/`, embedded into the binary and served at `/static`.
+- **`models/`** — plain structs with `db:"..."` struct tags for `sqlx` scanning, plus view-helper methods called directly from templates.
 - **`database/`** — `Connect()` opens the `sqlx` Postgres connection into a package-level `*sqlx.DB` (`database.GetDatabase()`) and immediately calls `Migrate()`, which runs an idempotent `CREATE TABLE IF NOT EXISTS` schema string. There is no migration framework — schema changes are made by editing `database/migrate.go`'s `schema` string directly.
-- **`utils/`** — config loading, a `LogFatalError` helper (many call sites `log.Fatal` on error rather than returning it — this is existing style, not something to silently "fix" unless asked), and small map helpers.
+- **`utils/`** — config loading, a `LogFatalError` helper (many call sites `log.Fatal` on error rather than returning it — this is existing style, not something to silently "fix" unless asked), and small map helpers. The contact form (`controllers/contact.go`) and `/api/utils/log` no longer `log.Fatal`: they log, answer with an error status and keep serving. `/api/utils/log` emails a debug message to the owner and needs the `X-Log-Secret` header to match `LOG_SECRET`; with that unset it answers 404 to everyone. The contact form is validated, has a honeypot (`company_url`) and a per-IP limit of 5 per 10 minutes (`clientIP` trusts `X-Real-IP` / `X-Forwarded-For` only from loopback), and has tests in `controllers/contact_test.go`.
 
-Admin/write access to the blog (`POST /api/blog`, `PUT /api/blog/:id`, and the view routes that render create/edit forms) is gated by `config.Environment == "development"`, not real auth — there's no user/session system in this app. The nav's "Thoughts" link and admin affordances key off the same check via `c.Locals("IsAdmin")` set in `main.go`.
+The blog and music page were removed in 2026-12. The `blogs` table is still created by `database/migrate.go` and its data is untouched; dropping it is a separate decision. `/music` redirects to `/`. There is no admin or user system.
 
 ## Email reply-relay
 

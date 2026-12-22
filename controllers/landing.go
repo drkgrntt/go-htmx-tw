@@ -19,7 +19,8 @@ func NewLandingController(views fiber.Router, api fiber.Router) *LandingControll
 func (c *LandingController) registerViewRoutes(views fiber.Router) {
 	views.Get("/", handlers.LandingPage)
 	views.Get("/tech", handlers.TechPage)
-	views.Get("/music", handlers.MusicPage)
+	// The music page is gone; old links land on the home page.
+	views.Get("/music", func(c *fiber.Ctx) error { return c.Redirect("/", fiber.StatusMovedPermanently) })
 }
 
 func (c *LandingController) registerApiRoutes(api fiber.Router) {
