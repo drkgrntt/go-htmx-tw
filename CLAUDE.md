@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-The Go backend for derekgarnett.com — a Fiber (`gofiber/fiber/v2`) server rendering `templ` components server-side, sprinkled with HTMX on the frontend and Tailwind (via CDN script, no build step) for styling. It serves a personal landing page, a `/tech` page for recruiters, a contact form (emails via Mailgun), and an email reply-relay (see below) that lets `*@derekgarnett.com` aliases forward to a personal inbox and reply back out without exposing it.
+The Go backend for derekgarnett.com — a Fiber (`gofiber/fiber/v2`) server rendering `templ` components server-side, sprinkled with HTMX on the frontend and hand-written CSS (no Tailwind, no build step) for styling. It serves a personal landing page, a `/tech` page for recruiters, a contact form (emails via Mailgun), and an email reply-relay (see below) that lets `*@derekgarnett.com` aliases forward to a personal inbox and reply back out without exposing it.
 
 ## Commands
 
@@ -21,7 +21,7 @@ go build -o ./tmp/main .
 ./tmp/main
 ```
 
-There is no test suite, linter config, or CI in this repo.
+Tests: `go test ./...` (controller tests only). There is no linter config or CI in this repo.
 
 Docker:
 ```
@@ -58,7 +58,7 @@ Request flow: `main.go` → `controllers.InitializeControllers` → per-feature 
 
 - **`controllers/`** — one file per feature area (`landing`, `contact`, `utils`). Each defines a `New*Controller(views, api fiber.Router)` that registers both HTML view routes (under `views`, the root group) and JSON/form API routes (under `api`, mounted at `/api`). `controller.go` wires them all together in `registerRoutes` and also exposes `/metrics` (Fiber monitor) and, non-production only, `/routes` (dumps the full route table as JSON).
 - **`handlers/`** — thin adapters that call into `templ` components and wrap them via `adaptor.HTTPHandler(templ.Handler(...))` to satisfy Fiber's handler signature. Controllers call handlers to render full pages; handlers take no persistence responsibility themselves.
-- **`components/`** — `templ` templates, one subdirectory per feature (`layout`, `landing`, `tech`, `contact`). Each `.templ` file has a generated `*_templ.go` sibling — **never edit the generated file directly**; edit the `.templ` and run `templ generate`. `layout.Render(c)` is the shared page shell (nav, HTMX/Tailwind CDN scripts, footer) that `/tech` wraps itself in. The home page (`components/landing`) is a standalone document with its own CSS and no Tailwind. Images live in `static/`, embedded into the binary and served at `/static`.
+- **`components/`** — `templ` templates, one subdirectory per feature (`theme`, `landing`, `tech`, `contact`). Each `.templ` file has a generated `*_templ.go` sibling — **never edit the generated file directly**; edit the `.templ` and run `templ generate`. `theme.Styles()` holds the CSS shared by the home page and `/tech` (one typeface, blue and yellow); each page is a standalone document that adds its own rules after it. `components/tech` also keeps the page tests' expectations in `controllers/landing_test.go`. Images live in `static/`, embedded into the binary and served at `/static`.
 - **`models/`** — plain structs with `db:"..."` struct tags for `sqlx` scanning, plus view-helper methods called directly from templates.
 - **`database/`** — `Connect()` opens the `sqlx` Postgres connection into a package-level `*sqlx.DB` (`database.GetDatabase()`) and immediately calls `Migrate()`, which runs an idempotent `CREATE TABLE IF NOT EXISTS` schema string. There is no migration framework — schema changes are made by editing `database/migrate.go`'s `schema` string directly.
 - **`utils/`** — config loading, a `LogFatalError` helper (many call sites `log.Fatal` on error rather than returning it — this is existing style, not something to silently "fix" unless asked), and small map helpers. The contact form (`controllers/contact.go`) and `/api/utils/log` no longer `log.Fatal`: they log, answer with an error status and keep serving. `/api/utils/log` emails a debug message to the owner and needs the `X-Log-Secret` header to match `LOG_SECRET`; with that unset it answers 404 to everyone. The contact form is validated, has a honeypot (`company_url`) and a per-IP limit of 5 per 10 minutes (`clientIP` trusts `X-Real-IP` / `X-Forwarded-For` only from loopback), and has tests in `controllers/contact_test.go`.

@@ -1,0 +1,76 @@
+package controllers
+
+import (
+	"io"
+	"net/http/httptest"
+	"strings"
+	"testing"
+
+	"github.com/gofiber/fiber/v2"
+)
+
+func pageApp() *fiber.App {
+	app := fiber.New()
+	app.Use(func(c *fiber.Ctx) error {
+		c.Locals("Year", 2026)
+		return c.Next()
+	})
+	NewLandingController(app.Group("/"), app.Group("/api"))
+	return app
+}
+
+func get(t *testing.T, path string) (int, string) {
+	t.Helper()
+	res, err := pageApp().Test(httptest.NewRequest("GET", path, nil))
+	if err != nil {
+		t.Fatal(err)
+	}
+	body, _ := io.ReadAll(res.Body)
+	return res.StatusCode, string(body)
+}
+
+func TestTechPageShowsTheEngineeringWork(t *testing.T) {
+	status, body := get(t, "/tech")
+	if status != 200 {
+		t.Fatalf("status = %d, want 200", status)
+	}
+	for _, want := range []string{
+		"<title>Derek Garnett | Senior Software Engineer",
+		"Deck Commerce",
+		"Duffy Dashboard",
+		"Serviam Care Network",
+		`id="contactForm"`,
+		`href="/"`,
+	} {
+		if !strings.Contains(body, want) {
+			t.Errorf("/tech is missing %q", want)
+		}
+	}
+}
+
+func TestTechPageLeavesOutWhatShouldNotBePublic(t *testing.T) {
+	_, body := get(t, "/tech")
+	for _, banned := range []string{
+		"(816)", "816-", "gmail.com", "Grain Valley", // resume contact details
+		"Resonance",             // dropped project
+		"cdn.tailwindcss.com",   // the old styling
+		"looking for work",      // nothing that hints at a job search
+		"open to opportunities", // same
+	} {
+		if strings.Contains(strings.ToLower(body), strings.ToLower(banned)) {
+			t.Errorf("/tech contains %q", banned)
+		}
+	}
+}
+
+func TestHomePageStillRendersAndLinksToTech(t *testing.T) {
+	status, body := get(t, "/")
+	if status != 200 {
+		t.Fatalf("status = %d, want 200", status)
+	}
+	for _, want := range []string{"Find where customers slip away", `href="/tech"`, `id="contactForm"`} {
+		if !strings.Contains(body, want) {
+			t.Errorf("home page is missing %q", want)
+		}
+	}
+}

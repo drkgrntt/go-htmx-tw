@@ -3,165 +3,259 @@ package tech
 import (
 	"fmt"
 	"github.com/drkgrntt/htmx-test/components/contact"
-	"github.com/drkgrntt/htmx-test/components/layout"
+	"github.com/drkgrntt/htmx-test/components/theme"
 	"github.com/gofiber/fiber/v2"
 )
 
+// Page is the whole document for /tech, the page for engineering recruiters.
+// It shares its look with the home page through components/theme.
 templ Page(c *fiber.Ctx) {
-	@layout.Render(c) {
-		@TechPage()
-	}
+	<!DOCTYPE html>
+	<html lang="en">
+		<head>
+			<meta charset="UTF-8"/>
+			<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+			<title>Derek Garnett | Senior Software Engineer</title>
+			<meta
+				name="description"
+				content="Senior full-stack engineer with 8+ years building and running production web applications: Go and Node services, Postgres data models, third-party integrations and React interfaces."
+			/>
+			<link rel="preconnect" href="https://fonts.googleapis.com"/>
+			<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+			<link
+				rel="stylesheet"
+				href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700;12..96,800&display=swap"
+			/>
+			<script src="https://unpkg.com/htmx.org@1.9.6" integrity="sha384-FhXw7b6AlE/jyjlZH5iHa/tTe9EpJ1Y55RjcgPbjeWMskSxZt1v9qkxLJWNJaGni" crossorigin="anonymous"></script>
+			@theme.Styles()
+			@styles()
+		</head>
+		<body>
+			<main>
+				@TechPage()
+			</main>
+			<footer>
+				<div class="w">
+					&copy; { fmt.Sprint(c.Locals("Year")) } Garnett Tech Solutions LLC.
+					<a href="/">Need a website or tools for your business? Start here.</a>
+				</div>
+			</footer>
+		</body>
+	</html>
 }
 
 templ TechPage() {
-	<header
-		class="bg-gradient-to-tr from-cyan-600 to-cyan-300 text-white h-screen flex flex-col justify-center items-center px-4"
-	>
-		<h1 class="text-center text-3xl md:text-4xl font-bold mb-4">
-			Tech Solutions Specialist
-		</h1>
-		<p class="text-center text-lg">
-			Crafting innovative solutions for your business needs.
-		</p>
-		<a
-			class="bg-rose-400 mt-4 text-white py-2 px-4 rounded-md hover:bg-rose-500 focus:outline-none focus:shadow-outline-white active:bg-rose-600"
-			href="#contact"
-		>
-			Reach out
-		</a>
-	</header>
-	@section("About Me", "") {
-		<p class="text-lg pb-4 text-gray-700 leading-relaxed">
-			Hi! I'm Derek, a results-driven software specialist with a knack for
-			turning ideas into powerful digital solutions. From creating sleek web
-			apps to solving complex problems, I bring creativity and technical
-			expertise to every project.
-		</p>
-		<p class="text-lg pb-4 text-gray-700 leading-relaxed">
-			With a background in all aspects of software engineering, I thrive in
-			solving business problems using software. I'm not just about writing code;
-			I'm about crafting experiences that make a lasting impact.
-		</p>
-		<p class="text-lg pb-4 text-gray-700 leading-relaxed">
-			Let's build something amazing together. Whether you need a robust backend,
-			an intuitive frontend, or both - I've got you covered. Ready to bring your
-			digital vision to life? <a href="#contact">Let's chat!</a>
-		</p>
-	}
-	@section("Recent Work", "bg-gray-200") {
-		@project(
-			"Haier Homes",
-			"https://haierhomes.com",
-			"A Kansas City real estate agent was sending prospects to a scattered mix of Instagram, Zillow, and Facebook with nowhere central to land. Haier Homes gives him one home base for property media and inquiries, with a contact form that lands straight in his inbox instead of getting lost in social DMs.",
-		)
-		@project(
-			"Midwest Daisy Collective",
-			"https://midwestdaisy.com",
-			"A handmade jewelry maker had outgrown selling one-of-a-kind pieces through Instagram comments and DMs. Midwest Daisy Collective turns that catalog into a real storefront, where shoppers can filter down through hundreds of seasonal pieces and check out on their own, with no manual invoicing required.",
-		)
-		@project(
-			"Resonance",
-			"https://resonanceonline.org",
-			"Worship leaders using Planning Center often didn't find out a plan had a problem until after it was already published - a song repeated too soon, a vocalist assigned outside their range, two people who don't work well paired together. Resonance surfaces those conflicts while the plan is still a draft, so they get fixed before the team ever sees them.",
-		)
-		@project(
-			"Duffy Dashboard",
-			"https://duffydashboard.com",
-			"Same-day Broadway ticket buyers have historically had to walk up to the TKTS discount booth in person just to find out what's available and for how much. Duffy Dashboard pulls that pricing and availability online, so people can decide whether it's worth the trip before they go.",
-		)
-		@project(
-			"Contour Journal",
-			"https://contourjournal.com",
-			"Most journaling apps are built to analyze you back - streaks, mood scores, AI feedback on what you wrote. Contour Journal solves the opposite problem: a place to get thoughts out with nothing pulling you toward optimizing them, where any patterns worth noticing surface later, only if you go looking.",
-		)
-	}
-	@section("Working With Me", "") {
-		<div class="border rounded-lg p-4 bg-white shadow-md mb-4">
-			<p class="text-lg text-gray-700 mb-2">
-				"Derek stands out for his exceptional communication and time management skills. His ability to bridge diverse
-				technical backgrounds and tackle complex projects makes him an invaluable asset."
+	<div class="hero">
+		<div class="w">
+			<nav>
+				<span>Derek Garnett</span>
+				<span class="links">
+					<a href="#experience">Experience</a>
+					<a href="#work">Work</a>
+					<a href="#contact">Contact</a>
+				</span>
+			</nav>
+		</div>
+		<div class="w hero-grid">
+			<div>
+				<h1>Senior software engineer.</h1>
+				<p>
+					Full-stack, with 8+ years building and running production web applications:
+					Go and Node services, Postgres data models, third-party integrations, and the
+					React interfaces on top.
+				</p>
+				<a class="btn" href="#contact">Get in touch</a>
+				<a class="ghost" href="https://github.com/drkgrntt" target="_blank" rel="noopener noreferrer">GitHub</a>
+			</div>
+			<dl class="stack" aria-label="Technical skills">
+				<div>
+					<dt>Services</dt>
+					<dd>Go, Node.js, C#/.NET, Ruby on Rails</dd>
+				</div>
+				<div>
+					<dt>Data</dt>
+					<dd>PostgreSQL, SQL, GraphQL, REST</dd>
+				</div>
+				<div>
+					<dt>Interfaces</dt>
+					<dd>TypeScript, React</dd>
+				</div>
+				<div>
+					<dt>Integrations</dt>
+					<dd>Stripe, Twilio, SendGrid, WebSockets</dd>
+				</div>
+			</dl>
+		</div>
+	</div>
+	<section id="experience">
+		<div class="w">
+			<h2>Experience</h2>
+			@role(
+				"Senior Software Engineer",
+				"Deck Commerce",
+				"October 2023 to present",
+				[]string{
+					"Ship features end to end in a legacy .NET platform: SQL Server stored procedures, BFF APIs and React.",
+					"Lead development of a seven-app admin suite (React and TypeScript on .NET APIs) covering permissions, reporting and the frontend for Deck's AI features.",
+					"Built the shared app shells, component library and testing patterns behind all seven apps. Five apps hit a fixed deadline by reusing the shells, saving about two weeks of setup each.",
+				},
+			)
+			@role(
+				"Contractor, part time",
+				"Duffy Dashboard",
+				"October 2021 to June 2026",
+				[]string{
+					"Sole developer on a Rails and Go app that scraped and normalized Broadway pricing data into dashboards and reports. It became TKTS's official data and analytics partner.",
+					"Rebuilt a timing-out report generator in Go and moved heavy jobs off Rails, ending out-of-memory crashes that hit every one to three days.",
+				},
+			)
+			@role(
+				"Senior Software Engineer",
+				"Serviam Care Network",
+				"January 2022 to September 2023",
+				[]string{
+					"Built real-time, HIPAA-compliant meeting orchestration from the ground up with Node, TypeScript and WebSockets.",
+					"Took over an unfinished, contractor-built Twilio and SendGrid platform for SMS, email and voice, replacing manual follow-up with CRM-logged calls, texts and recordings.",
+				},
+			)
+			@role(
+				"Software Engineer",
+				"Service Management Group",
+				"October 2020 to February 2022",
+				[]string{
+					"Partnered with designers to turn complex requirements into responsive UIs, integrating large datasets through service-based state management.",
+				},
+			)
+			@role(
+				"Lead Full Stack Developer",
+				"Light Up the Dark",
+				"July 2018 to October 2020",
+				[]string{
+					"Built a GraphQL caching layer between two WordPress backends and the client's web and mobile apps, adding gamification and aggregation that were too slow for WordPress.",
+					"Built Stripe checkout and donation integrations that process hundreds of thousands of dollars a year.",
+				},
+			)
+			<p class="how">
+				<b>How I work.</b> I use parallel AI coding agents every day, behind my own
+				planning, review and verification steps.
 			</p>
-			<p class="text-sm text-gray-600">- Ben</p>
 		</div>
-		<div class="border rounded-lg p-4 bg-white shadow-md mb-4">
-			<p class="text-lg text-gray-700 mb-2">
-				"Derek is a dedicated leader with a knack for clear communication and problem-solving.
-				He consistently delivers high-quality work, ensuring project success."
-			</p>
-			<p class="text-sm text-gray-600">- Nicole</p>
+	</section>
+	<section class="soft" id="work">
+		<div class="w">
+			<h2>Selected work</h2>
+			@project(
+				"Haier Homes",
+				"Go",
+				"A Kansas City real estate agent had prospects scattered across Instagram, Zillow and Facebook. Now there is one home base for property media and inquiries, with a contact form that lands straight in his inbox.",
+				"/static/img/haierhomes.jpg",
+				"The Haier Homes website: logo, links to Zillow and Realtor.com, and a contact form",
+				"https://haierhomes.com",
+			)
+			@project(
+				"Midwest Daisy Collective",
+				"Next.js, Go, GraphQL, Postgres",
+				"A handmade jewelry maker had outgrown selling through comments and DMs. Shoppers now filter hundreds of seasonal pieces and check out on their own, with no manual invoicing.",
+				"/static/img/midwestdaisy.jpg",
+				"The Midwest Daisy Collective online store showing handmade earrings",
+				"https://midwestdaisy.com",
+			)
+			@project(
+				"Duffy Dashboard",
+				"Rails, Go",
+				"Same-day Broadway ticket buyers used to walk up to the TKTS booth just to see what was available and for how much. Duffy Dashboard brings that pricing and availability online.",
+				"",
+				"",
+				"https://duffydashboard.com",
+			)
+			@project(
+				"Contour Journal",
+				"Go",
+				"A journal that stays simple: write freely, rate your day, capture small actions and things worth being grateful for. Patterns show up over time, without streaks or scores pushing you.",
+				"",
+				"",
+				"https://contourjournal.com",
+			)
 		</div>
-		<div class="border rounded-lg p-4 bg-white shadow-md mb-4">
-			<p class="text-lg text-gray-700 mb-2">
-				"Derek's intuitive design approach and efficient work ethic make him a standout programmer.
-				He's approachable, communicative, and always willing to support team members."
-			</p>
-			<p class="text-sm text-gray-600">- Tim</p>
+	</section>
+	<section id="people">
+		<div class="w">
+			<h2>What colleagues say</h2>
+			<div class="quotes">
+				@quote("Derek stands out for his exceptional communication and time management skills. His ability to bridge diverse technical backgrounds and tackle complex projects makes him an invaluable asset.", "Ben")
+				@quote("Derek is a dedicated leader with a knack for clear communication and problem-solving. He consistently delivers high-quality work, ensuring project success.", "Nicole")
+				@quote("Derek's intuitive design approach and efficient work ethic make him a standout programmer. He's approachable, communicative, and always willing to support team members.", "Tim")
+				@quote("Derek is a smart, adaptable software engineer, excelling in clean, well-commented code. He's a team player, with strong debugging and problem-solving skills.", "Chris")
+			</div>
 		</div>
-		<div class="border rounded-lg p-4 bg-white shadow-md mb-4">
-			<p class="text-lg text-gray-700 mb-2">
-				"Derek is a smart, adaptable software engineer, excelling in clean, well-commented code.
-				He's a team player, with strong debugging and problem-solving skills."
-			</p>
-			<p class="text-sm text-gray-600">- Chris</p>
-		</div>
-	}
-	@section("Services", "bg-gray-200") {
-		<div class="max-w-3xl mx-auto flex gap-2 flex-wrap">
-			@service("Websites")
-			@service("Mobile Apps")
-			@service("API Development")
-			@service("Hosting")
-			@service("Data Aggregation")
-			@service("Reporting")
-			@service("Analytics")
-			@service("Email Automation")
-			@service("Microservices")
-			@service("Web Scraping")
-			@service("API Integrations")
-			@service("Payment Collection")
-			@service("Responsive Design")
-			@service("System Migration")
-			@service("Process Automation")
-		</div>
-	}
-	@section("Contact Me", "") {
-		<p class="text-gray-700">Interested in working together? Reach out!</p>
-		<div class="pt-8" id="contact">
+	</section>
+	<section class="ask" id="contact">
+		<div class="w">
+			<h2>Get in touch</h2>
+			<p class="lead">Send a note and I will reply by email.</p>
 			@contact.ContactForm()
-		</div>
-	}
-}
-
-templ section(title string, class string) {
-	<section class={ fmt.Sprintf("py-12 px-4 %s", class) }>
-		<div class="max-w-3xl mx-auto">
-			<h2 class="text-2xl font-bold mb-4">{ title }</h2>
-			{ children... }
 		</div>
 	</section>
 }
 
-templ service(text string) {
-	<p
-		class="bg-cyan-500 text-white py-2 px-4 rounded-md hover:bg-cyan-700 focus:outline-none focus:shadow-outline-cyan active:bg-cyan-800"
-	>
-		{ text }
-	</p>
+templ role(title string, company string, dates string, points []string) {
+	<div class="role">
+		<div class="who">
+			<h3>{ company }</h3>
+			<p>{ title }</p>
+			<p class="dates">{ dates }</p>
+		</div>
+		<ul>
+			for _, point := range points {
+				<li>{ point }</li>
+			}
+		</ul>
+	</div>
 }
 
-templ project(title string, url string, description string) {
-	<div class="border rounded-lg p-6 bg-white shadow-md mb-4">
-		<div class="flex justify-between items-start flex-wrap gap-2 mb-2">
-			<h3 class="text-xl font-bold text-gray-800">{ title }</h3>
-			<a
-				href={ templ.URL(url) }
-				target="_blank"
-				rel="noopener noreferrer"
-				class="text-cyan-600 hover:text-cyan-800 font-semibold whitespace-nowrap"
-			>
-				Visit site &rarr;
-			</a>
+templ project(title string, stack string, description string, image string, alt string, url string) {
+	<div class={ templ.KV("job", true), templ.KV("noimg", image == "") }>
+		<div>
+			<h3>{ title }</h3>
+			<p class="tags">{ stack }</p>
+			<p>{ description }</p>
+			<a class="visit" href={ templ.URL(url) } target="_blank" rel="noopener noreferrer">Visit { title }</a>
 		</div>
-		<p class="text-lg text-gray-700">{ description }</p>
+		if image != "" {
+			<img src={ image } alt={ alt } width="1280" height="800" loading="lazy"/>
+		}
 	</div>
+}
+
+templ quote(text string, who string) {
+	<blockquote>
+		<p>{ text }</p>
+		<footer>{ who }</footer>
+	</blockquote>
+}
+
+// styles are the rules only /tech needs, on top of theme.Styles.
+templ styles() {
+	<style>
+		nav .links{display:flex;gap:22px}
+		.hero p{max-width:40ch}
+		.ghost{display:inline-block;margin-left:12px;border:2px solid #fff;border-radius:6px;text-decoration:none;padding:.75rem 1.5rem;font-weight:700}
+		.stack{display:grid;gap:14px;background:rgba(255,255,255,.1);border:2px solid #ffd23f;border-radius:10px;padding:22px 24px}
+		.stack dt{font-weight:800;color:#ffd23f}
+		.stack dd{font-size:1.1rem}
+		.role{display:grid;grid-template-columns:1fr 2fr;gap:40px;padding:28px 0;border-top:2px solid #101426}
+		.role h3{font-size:1.4rem}
+		.role .dates{color:#5a6079;font-size:.95rem}
+		.role ul{padding-left:1.1rem}
+		.role li{margin-bottom:10px}
+		.how{margin-top:32px;border-left:4px solid #ffd23f;padding-left:16px;max-width:60ch}
+		.soft{background:#eef1fc}
+		.job.noimg{grid-template-columns:1fr}
+		.job .tags{color:#1f3fbf;font-weight:700;margin-bottom:6px}
+		.quotes{display:grid;grid-template-columns:1fr 1fr;gap:28px 40px}
+		blockquote{border-left:4px solid #1f3fbf;padding-left:16px}
+		blockquote footer{padding:6px 0 0;font-weight:700}
+		.lead{margin-bottom:22px}
+		@media(max-width:760px){.role,.quotes{grid-template-columns:1fr;gap:14px}.ghost{margin:12px 0 0}nav .links{gap:14px}}
+	</style>
 }

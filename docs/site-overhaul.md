@@ -30,7 +30,7 @@ a way to crash the site.
 - [x] **Keep** the email reply relay (`controllers/mail.go`, `email_relays`).
 - [x] Update `CLAUDE.md`.
 
-## Phase 3: design. Home page built from mockup A (2026-12-21); `/tech` still on the old look
+## Phase 3: design. Home page built from mockup A (2026-12-21); `/tech` rebuilt in the same look on branch `tech-page` (2026-12-21, not deployed)
 What's wrong now:
 - The first screen is an empty gradient with a name or slogan. Nothing else shows until you scroll.
 - Default font, default colors, coral buttons against cyan. It reads as a template.

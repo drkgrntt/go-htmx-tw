@@ -3,11 +3,12 @@ package landing
 import (
 	"fmt"
 	"github.com/drkgrntt/htmx-test/components/contact"
+	"github.com/drkgrntt/htmx-test/components/theme"
 	"github.com/gofiber/fiber/v2"
 )
 
 // Page is the whole document: the home page has its own look, so it doesn't
-// use layout.Render (which /tech still does).
+// use a shared layout; the look lives in components/theme.
 templ Page(c *fiber.Ctx) {
 	<!DOCTYPE html>
 	<html lang="en">
@@ -26,7 +27,7 @@ templ Page(c *fiber.Ctx) {
 				href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700;12..96,800&display=swap"
 			/>
 			<script src="https://unpkg.com/htmx.org@1.9.6" integrity="sha384-FhXw7b6AlE/jyjlZH5iHa/tTe9EpJ1Y55RjcgPbjeWMskSxZt1v9qkxLJWNJaGni" crossorigin="anonymous"></script>
-			@styles()
+			@theme.Styles()
 		</head>
 		<body>
 			@LandingPage()
@@ -125,52 +126,4 @@ templ job(title string, description string, image string, alt string, url string
 		</div>
 		<img src={ image } alt={ alt } width="1280" height="800" loading="lazy"/>
 	</div>
-}
-
-templ styles() {
-	<style>
-		*{box-sizing:border-box;margin:0;padding:0}
-		img{max-width:100%;height:auto;display:block}
-		body{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-size:18px;line-height:1.55;background:#fff;color:#101426}
-		a{color:inherit}
-		:focus-visible{outline:3px solid #101426;outline-offset:3px}
-		.hero :focus-visible{outline-color:#ffd23f}
-		.w{max-width:1100px;margin:auto;padding:0 24px}
-		nav{display:flex;justify-content:space-between;padding:22px 0;font-weight:700}
-		.hero{background:#1f3fbf;color:#fff}
-		.hero-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:56px;align-items:center;padding-top:40px;padding-bottom:88px}
-		h1{font-size:clamp(2.4rem,5.4vw,4.2rem);line-height:1.02;font-weight:800;letter-spacing:-.02em}
-		.hero p{margin:22px 0 30px;max-width:34ch;font-size:1.2rem}
-		.btn{display:inline-block;background:#ffd23f;color:#101426;border-radius:6px;text-decoration:none;padding:.85rem 1.6rem;font-weight:700}
-		.msgs{display:flex;flex-direction:column;gap:10px}
-		.m{background:#fff;color:#101426;border-radius:18px 18px 18px 4px;padding:12px 18px;width:max-content;max-width:100%}
-		.m small{display:block;color:#5a6079}
-		.m:nth-child(1){margin-left:14px;transform:rotate(-1deg)}
-		.m:nth-child(2){margin-left:48px;transform:rotate(2deg)}
-		.m:nth-child(3){transform:rotate(-2deg)}
-		.inbox{margin-top:22px;border-top:3px dashed #ffd23f;padding-top:18px;font-weight:700;font-size:1.3rem}
-		h2{font-size:clamp(1.8rem,3.5vw,2.6rem);line-height:1.1;margin-bottom:26px}
-		section{padding:80px 0}
-		section.tight{padding-top:0}
-		.fix{display:grid;grid-template-columns:1fr 1fr;gap:20px 40px;list-style:none}
-		.fix li{border-left:4px solid #ffd23f;padding-left:16px}
-		.job{display:grid;grid-template-columns:1fr 1.3fr;gap:40px;align-items:center;margin-bottom:56px}
-		.job img{border:2px solid #101426;border-radius:8px;width:100%}
-		.job h3{font-size:1.5rem;margin-bottom:8px}
-		.visit{display:inline-block;margin-top:10px;font-weight:700}
-		.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;list-style:none;counter-reset:s}
-		.steps li{counter-increment:s;border-top:4px solid #1f3fbf;padding-top:12px}
-		.steps li::before{content:counter(s);display:block;font-size:2.6rem;font-weight:800;color:#1f3fbf}
-		.ask{background:#eef1fc}
-		#contactForm{max-width:520px}
-		#contactForm>div{margin-bottom:1rem}
-		#contactForm>.flex{display:block}
-		#contactForm>.flex>div{padding:0;margin-bottom:1rem}
-		#contactForm label{display:block;font-weight:600;margin-bottom:.3rem}
-		#contactForm input,#contactForm textarea{font:inherit;width:100%;padding:.7rem .8rem;border:2px solid #101426;border-radius:6px;background:#fff;color:inherit}
-		#contactForm button{font:inherit;font-weight:700;padding:.85rem 1.6rem;cursor:pointer;background:#1f3fbf;color:#fff;border:0;border-radius:6px;width:100%}
-		#successMessage{margin-top:1rem;font-weight:700;color:#1f3fbf;max-width:520px}
-		footer{padding:28px 0;font-size:.95rem}
-		@media(max-width:760px){.hero-grid,.job,.fix{grid-template-columns:1fr}.steps{grid-template-columns:1fr 1fr}.m{margin-left:0!important}}
-	</style>
 }
