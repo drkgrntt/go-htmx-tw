@@ -169,17 +169,6 @@ func TechPage() templ.Component {
 			return templ_7745c5c3_Err
 		}
 		templ_7745c5c3_Err = project(
-			"Haier Homes",
-			"Go",
-			"A Kansas City real estate agent had prospects scattered across Instagram, Zillow and Facebook. Now there is one home base for property media and inquiries, with a contact form that lands straight in his inbox.",
-			"/static/img/haierhomes.jpg",
-			"The Haier Homes website: logo, links to Zillow and Realtor.com, and a contact form",
-			"https://haierhomes.com",
-		).Render(ctx, templ_7745c5c3_Buffer)
-		if templ_7745c5c3_Err != nil {
-			return templ_7745c5c3_Err
-		}
-		templ_7745c5c3_Err = project(
 			"Midwest Daisy Collective",
 			"Next.js, Go, GraphQL, Postgres",
 			"A handmade jewelry maker had outgrown selling through comments and DMs. Shoppers now filter hundreds of seasonal pieces and check out on their own, with no manual invoicing.",
@@ -205,9 +194,20 @@ func TechPage() templ.Component {
 			"Contour Journal",
 			"Go",
 			"A journal that stays simple: write freely, rate your day, capture small actions and things worth being grateful for. Patterns show up over time, without streaks or scores pushing you.",
-			"",
-			"",
+			"/static/img/contour.jpg",
+			"The Contour Journal home page: a journal that helps you notice patterns, with a Start journaling button",
 			"https://contourjournal.com",
+		).Render(ctx, templ_7745c5c3_Buffer)
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = project(
+			"Haier Homes",
+			"Go",
+			"A Kansas City real estate agent had prospects scattered across Instagram, Zillow and Facebook. Now there is one home base for property media and inquiries, with a contact form that lands straight in his inbox.",
+			"/static/img/haierhomes.jpg",
+			"The Haier Homes website: logo, links to Zillow and Realtor.com, and a contact form",
+			"https://haierhomes.com",
 		).Render(ctx, templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
