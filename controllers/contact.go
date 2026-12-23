@@ -54,7 +54,7 @@ func (c *ContactController) registerApiRoutes(api fiber.Router) {
 		Max:        contactLimit,
 		Expiration: contactLimitWindow,
 		KeyGenerator: func(ctx *fiber.Ctx) string {
-			return clientIP(ctx.Context().RemoteIP(), ctx.Get("X-Real-IP"), ctx.Get(fiber.HeaderXForwardedFor))
+			return clientIP(ctx.Context().RemoteIP(), ctx.Get("CF-Connecting-IP"), ctx.Get("X-Real-IP"), ctx.Get(fiber.HeaderXForwardedFor))
 		},
 		LimitReached: func(ctx *fiber.Ctx) error {
 			return ctx.Status(http.StatusTooManyRequests).SendString(contactTooMany)
@@ -64,11 +64,16 @@ func (c *ContactController) registerApiRoutes(api fiber.Router) {
 	api.Post("/contact", rateLimit, c.sendContactEmail)
 }
 
-// clientIP returns the visitor's address. In production every connection comes
-// from nginx on loopback, so the proxy's headers are trusted only then; anyone
-// connecting directly could set them to anything.
-func clientIP(remote net.IP, realIP, forwardedFor string) string {
+// clientIP returns the visitor's address. Production traffic reaches the app
+// through the Cloudflare tunnel (or nginx) on loopback, so the proxy headers are
+// trusted only then; anyone connecting directly could set them to anything.
+// CF-Connecting-IP comes first because Cloudflare overwrites what a visitor
+// sends. X-Real-IP and X-Forwarded-For cover nginx and local runs.
+func clientIP(remote net.IP, cfIP, realIP, forwardedFor string) string {
 	if remote.IsLoopback() {
+		if ip := net.ParseIP(strings.TrimSpace(cfIP)); ip != nil {
+			return ip.String()
+		}
 		if ip := net.ParseIP(strings.TrimSpace(realIP)); ip != nil {
 			return ip.String()
 		}

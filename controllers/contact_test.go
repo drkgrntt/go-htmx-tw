@@ -143,18 +143,21 @@ func TestContactViewRedirects(t *testing.T) {
 func TestClientIP(t *testing.T) {
 	loopback, public := net.ParseIP("127.0.0.1"), net.ParseIP("203.0.113.9")
 	cases := []struct {
-		name              string
-		remote            net.IP
-		realIP, forwarded string
-		want              string
+		name                    string
+		remote                  net.IP
+		cfIP, realIP, forwarded string
+		want                    string
 	}{
-		{"proxy sets real ip", loopback, "198.51.100.1", "", "198.51.100.1"},
-		{"proxy appends forwarded", loopback, "", "1.1.1.1, 198.51.100.2", "198.51.100.2"},
-		{"direct visitor cannot spoof", public, "198.51.100.1", "198.51.100.2", "203.0.113.9"},
-		{"junk headers", loopback, "nope", "also nope", "127.0.0.1"},
+		{"proxy sets real ip", loopback, "", "198.51.100.1", "", "198.51.100.1"},
+		{"proxy appends forwarded", loopback, "", "", "1.1.1.1, 198.51.100.2", "198.51.100.2"},
+		{"direct visitor cannot spoof", public, "192.0.2.5", "198.51.100.1", "198.51.100.2", "203.0.113.9"},
+		{"junk headers", loopback, "nope", "nope", "also nope", "127.0.0.1"},
+		{"tunnel header is used", loopback, "203.0.113.7", "", "", "203.0.113.7"},
+		{"tunnel header beats a spoofed real ip and forwarded", loopback, "203.0.113.7", "198.51.100.1", "9.9.9.9, 198.51.100.2", "203.0.113.7"},
+		{"garbage tunnel header falls back to real ip", loopback, "nope", "198.51.100.1", "", "198.51.100.1"},
 	}
 	for _, tc := range cases {
-		if got := clientIP(tc.remote, tc.realIP, tc.forwarded); got != tc.want {
+		if got := clientIP(tc.remote, tc.cfIP, tc.realIP, tc.forwarded); got != tc.want {
 			t.Errorf("%s: got %s, want %s", tc.name, got, tc.want)
 		}
 	}
