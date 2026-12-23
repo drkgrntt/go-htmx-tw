@@ -20,6 +20,9 @@ templ Page(c *fiber.Ctx) {
 				name="description"
 				content="Senior full-stack engineer with 8+ years building and running production web applications: Go and Node services, Postgres data models, third-party integrations and React interfaces."
 			/>
+			<link rel="icon" type="image/png" sizes="32x32" href="/static/img/favicon-32.png"/>
+			<link rel="icon" type="image/png" sizes="192x192" href="/static/img/icon-192.png"/>
+			<link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png"/>
 			<link rel="preconnect" href="https://fonts.googleapis.com"/>
 			<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 			<link
@@ -249,11 +252,11 @@ templ styles() {
 		.role ul{padding-left:1.1rem}
 		.role li{margin-bottom:10px}
 		.how{margin-top:32px;border-left:4px solid #ffd23f;padding-left:16px;max-width:60ch}
-		.soft{background:#eef1fc}
+		.soft{background:#e6f5f4}
 		.job.noimg{grid-template-columns:1fr}
-		.job .tags{color:#1f3fbf;font-weight:700;margin-bottom:6px}
+		.job .tags{color:#0b7a76;font-weight:700;margin-bottom:6px}
 		.quotes{display:grid;grid-template-columns:1fr 1fr;gap:28px 40px}
-		blockquote{border-left:4px solid #1f3fbf;padding-left:16px}
+		blockquote{border-left:4px solid #0b7a76;padding-left:16px}
 		blockquote footer{padding:6px 0 0;font-weight:700}
 		.lead{margin-bottom:22px}
 		@media(max-width:760px){.role,.quotes{grid-template-columns:1fr;gap:14px}.ghost{margin:12px 0 0}nav .links{gap:14px}}
