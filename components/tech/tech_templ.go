@@ -164,7 +164,7 @@ func TechPage() templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "<p class=\"how\"><b>How I work.</b> I use parallel AI coding agents every day, behind my own planning, review and verification steps.</p></div></section><section class=\"soft\" id=\"work\"><div class=\"w\"><h2>Selected work</h2>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "</div></section><section id=\"ai\"><div class=\"w ai\"><h2>How I use AI</h2><p>I use AI coding agents every day, but behind process, not instead of it. Each change starts with a plan and gets tests written first (I break the code on purpose to prove the tests can fail), then an independent review. Anything touching auth or user data also gets a security audit.</p><p>To check that it holds up on real software, I built and run my own books, CRM and application tracker that way. They are Go and Postgres apps that expose their tools over MCP, so I operate them by asking Claude. Each keeps users' data separate, with tests that prove it.</p><ul class=\"repos\"><li><a href=\"https://github.com/drkgrntt/ledger\" target=\"_blank\" rel=\"noopener noreferrer\">Ledger</a> <span>time, invoices and expenses</span></li><li><a href=\"https://github.com/drkgrntt/pipeline\" target=\"_blank\" rel=\"noopener noreferrer\">Pipeline</a> <span>leads, contacts and follow-ups</span></li><li><a href=\"https://github.com/drkgrntt/job-tracker\" target=\"_blank\" rel=\"noopener noreferrer\">Application tracker</a> <span>applications, documents and notes</span></li></ul></div></section><section class=\"soft\" id=\"work\"><div class=\"w\"><h2>Selected work</h2>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -276,7 +276,7 @@ func role(title string, company string, dates string, points []string) templ.Com
 		var templ_7745c5c3_Var5 string
 		templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(company)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `components/tech/tech.templ`, Line: 207, Col: 16}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `components/tech/tech.templ`, Line: 225, Col: 16}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 		if templ_7745c5c3_Err != nil {
@@ -289,7 +289,7 @@ func role(title string, company string, dates string, points []string) templ.Com
 		var templ_7745c5c3_Var6 string
 		templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(title)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `components/tech/tech.templ`, Line: 208, Col: 13}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `components/tech/tech.templ`, Line: 226, Col: 13}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var6))
 		if templ_7745c5c3_Err != nil {
@@ -302,7 +302,7 @@ func role(title string, company string, dates string, points []string) templ.Com
 		var templ_7745c5c3_Var7 string
 		templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(dates)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `components/tech/tech.templ`, Line: 209, Col: 27}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `components/tech/tech.templ`, Line: 227, Col: 27}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var7))
 		if templ_7745c5c3_Err != nil {
@@ -320,7 +320,7 @@ func role(title string, company string, dates string, points []string) templ.Com
 			var templ_7745c5c3_Var8 string
 			templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(point)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `components/tech/tech.templ`, Line: 213, Col: 15}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `components/tech/tech.templ`, Line: 231, Col: 15}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
 			if templ_7745c5c3_Err != nil {
@@ -385,7 +385,7 @@ func project(title string, stack string, description string, image string, alt s
 		var templ_7745c5c3_Var12 string
 		templ_7745c5c3_Var12, templ_7745c5c3_Err = templ.JoinStringErrs(title)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `components/tech/tech.templ`, Line: 222, Col: 14}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `components/tech/tech.templ`, Line: 240, Col: 14}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var12))
 		if templ_7745c5c3_Err != nil {
@@ -398,7 +398,7 @@ func project(title string, stack string, description string, image string, alt s
 		var templ_7745c5c3_Var13 string
 		templ_7745c5c3_Var13, templ_7745c5c3_Err = templ.JoinStringErrs(stack)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `components/tech/tech.templ`, Line: 223, Col: 26}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `components/tech/tech.templ`, Line: 241, Col: 26}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var13))
 		if templ_7745c5c3_Err != nil {
@@ -411,7 +411,7 @@ func project(title string, stack string, description string, image string, alt s
 		var templ_7745c5c3_Var14 string
 		templ_7745c5c3_Var14, templ_7745c5c3_Err = templ.JoinStringErrs(description)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `components/tech/tech.templ`, Line: 224, Col: 19}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `components/tech/tech.templ`, Line: 242, Col: 19}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var14))
 		if templ_7745c5c3_Err != nil {
@@ -424,7 +424,7 @@ func project(title string, stack string, description string, image string, alt s
 		var templ_7745c5c3_Var15 templ.SafeURL
 		templ_7745c5c3_Var15, templ_7745c5c3_Err = templ.JoinURLErrs(templ.URL(url))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `components/tech/tech.templ`, Line: 225, Col: 41}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `components/tech/tech.templ`, Line: 243, Col: 41}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var15))
 		if templ_7745c5c3_Err != nil {
@@ -437,7 +437,7 @@ func project(title string, stack string, description string, image string, alt s
 		var templ_7745c5c3_Var16 string
 		templ_7745c5c3_Var16, templ_7745c5c3_Err = templ.JoinStringErrs(title)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `components/tech/tech.templ`, Line: 225, Col: 99}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `components/tech/tech.templ`, Line: 243, Col: 99}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var16))
 		if templ_7745c5c3_Err != nil {
@@ -455,7 +455,7 @@ func project(title string, stack string, description string, image string, alt s
 			var templ_7745c5c3_Var17 string
 			templ_7745c5c3_Var17, templ_7745c5c3_Err = templ.JoinStringErrs(image)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `components/tech/tech.templ`, Line: 228, Col: 19}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `components/tech/tech.templ`, Line: 246, Col: 19}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var17))
 			if templ_7745c5c3_Err != nil {
@@ -468,7 +468,7 @@ func project(title string, stack string, description string, image string, alt s
 			var templ_7745c5c3_Var18 string
 			templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(alt)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `components/tech/tech.templ`, Line: 228, Col: 31}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `components/tech/tech.templ`, Line: 246, Col: 31}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var18))
 			if templ_7745c5c3_Err != nil {
@@ -515,7 +515,7 @@ func quote(text string, who string) templ.Component {
 		var templ_7745c5c3_Var20 string
 		templ_7745c5c3_Var20, templ_7745c5c3_Err = templ.JoinStringErrs(text)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `components/tech/tech.templ`, Line: 235, Col: 11}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `components/tech/tech.templ`, Line: 253, Col: 11}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var20))
 		if templ_7745c5c3_Err != nil {
@@ -528,7 +528,7 @@ func quote(text string, who string) templ.Component {
 		var templ_7745c5c3_Var21 string
 		templ_7745c5c3_Var21, templ_7745c5c3_Err = templ.JoinStringErrs(who)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `components/tech/tech.templ`, Line: 236, Col: 15}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `components/tech/tech.templ`, Line: 254, Col: 15}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var21))
 		if templ_7745c5c3_Err != nil {
@@ -564,7 +564,7 @@ func styles() templ.Component {
 			templ_7745c5c3_Var22 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 31, "<style>\n\t\tnav .links{display:flex;gap:22px}\n\t\t.hero p{max-width:40ch}\n\t\t.ghost{display:inline-block;margin-left:12px;border:2px solid #fff;border-radius:6px;text-decoration:none;padding:.75rem 1.5rem;font-weight:700}\n\t\t.stack{display:grid;gap:14px;background:rgba(255,255,255,.1);border:2px solid #ffd23f;border-radius:10px;padding:22px 24px}\n\t\t.stack dt{font-weight:800;color:#ffd23f}\n\t\t.stack dd{font-size:1.1rem}\n\t\t.role{display:grid;grid-template-columns:1fr 2fr;gap:40px;padding:28px 0;border-top:2px solid #101426}\n\t\t.role h3{font-size:1.4rem}\n\t\t.role .dates{color:#5a6079;font-size:.95rem}\n\t\t.role ul{padding-left:1.1rem}\n\t\t.role li{margin-bottom:10px}\n\t\t.how{margin-top:32px;border-left:4px solid #ffd23f;padding-left:16px;max-width:60ch}\n\t\t.soft{background:#e6f5f4}\n\t\t.job.noimg{grid-template-columns:1fr}\n\t\t.job .tags{color:#0b7a76;font-weight:700;margin-bottom:6px}\n\t\t.quotes{display:grid;grid-template-columns:1fr 1fr;gap:28px 40px}\n\t\tblockquote{border-left:4px solid #0b7a76;padding-left:16px}\n\t\tblockquote footer{padding:6px 0 0;font-weight:700}\n\t\t.lead{margin-bottom:22px}\n\t\t@media(max-width:760px){.role,.quotes{grid-template-columns:1fr;gap:14px}.ghost{margin:12px 0 0}nav .links{gap:14px}}\n\t</style>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 31, "<style>\n\t\tnav .links{display:flex;gap:22px}\n\t\t.hero p{max-width:40ch}\n\t\t.ghost{display:inline-block;margin-left:12px;border:2px solid #fff;border-radius:6px;text-decoration:none;padding:.75rem 1.5rem;font-weight:700}\n\t\t.stack{display:grid;gap:14px;background:rgba(255,255,255,.1);border:2px solid #ffd23f;border-radius:10px;padding:22px 24px}\n\t\t.stack dt{font-weight:800;color:#ffd23f}\n\t\t.stack dd{font-size:1.1rem}\n\t\t.role{display:grid;grid-template-columns:1fr 2fr;gap:40px;padding:28px 0;border-top:2px solid #101426}\n\t\t.role h3{font-size:1.4rem}\n\t\t.role .dates{color:#5a6079;font-size:.95rem}\n\t\t.role ul{padding-left:1.1rem}\n\t\t.role li{margin-bottom:10px}\n\t\t.ai p{max-width:62ch;margin-bottom:16px}\n\t\t.repos{list-style:none;padding:0;margin-top:20px;max-width:62ch}\n\t\t.repos li{padding:12px 0;border-top:2px solid #101426}\n\t\t.repos a{font-weight:700;color:#0b7a76}\n\t\t.repos span{color:#5a6079;margin-left:10px}\n\t\t.soft{background:#e6f5f4}\n\t\t.job.noimg{grid-template-columns:1fr}\n\t\t.job .tags{color:#0b7a76;font-weight:700;margin-bottom:6px}\n\t\t.quotes{display:grid;grid-template-columns:1fr 1fr;gap:28px 40px}\n\t\tblockquote{border-left:4px solid #0b7a76;padding-left:16px}\n\t\tblockquote footer{padding:6px 0 0;font-weight:700}\n\t\t.lead{margin-bottom:22px}\n\t\t@media(max-width:760px){.role,.quotes{grid-template-columns:1fr;gap:14px}.ghost{margin:12px 0 0}nav .links{gap:14px}}\n\t</style>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

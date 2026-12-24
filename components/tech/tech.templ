@@ -138,10 +138,28 @@ templ TechPage() {
 					"Built Stripe checkout and donation integrations that process hundreds of thousands of dollars a year.",
 				},
 			)
-			<p class="how">
-				<b>How I work.</b> I use parallel AI coding agents every day, behind my own
-				planning, review and verification steps.
+		</div>
+	</section>
+	<section id="ai">
+		<div class="w ai">
+			<h2>How I use AI</h2>
+			<p>
+				I use AI coding agents every day, but behind process, not instead of it. Each
+				change starts with a plan and gets tests written first (I break the code on
+				purpose to prove the tests can fail), then an independent review. Anything
+				touching auth or user data also gets a security audit.
 			</p>
+			<p>
+				To check that it holds up on real software, I built and run my own books, CRM
+				and application tracker that way. They are Go and Postgres apps that expose
+				their tools over MCP, so I operate them by asking Claude. Each keeps users'
+				data separate, with tests that prove it.
+			</p>
+			<ul class="repos">
+				<li><a href="https://github.com/drkgrntt/ledger" target="_blank" rel="noopener noreferrer">Ledger</a> <span>time, invoices and expenses</span></li>
+				<li><a href="https://github.com/drkgrntt/pipeline" target="_blank" rel="noopener noreferrer">Pipeline</a> <span>leads, contacts and follow-ups</span></li>
+				<li><a href="https://github.com/drkgrntt/job-tracker" target="_blank" rel="noopener noreferrer">Application tracker</a> <span>applications, documents and notes</span></li>
+			</ul>
 		</div>
 	</section>
 	<section class="soft" id="work">
@@ -251,7 +269,11 @@ templ styles() {
 		.role .dates{color:#5a6079;font-size:.95rem}
 		.role ul{padding-left:1.1rem}
 		.role li{margin-bottom:10px}
-		.how{margin-top:32px;border-left:4px solid #ffd23f;padding-left:16px;max-width:60ch}
+		.ai p{max-width:62ch;margin-bottom:16px}
+		.repos{list-style:none;padding:0;margin-top:20px;max-width:62ch}
+		.repos li{padding:12px 0;border-top:2px solid #101426}
+		.repos a{font-weight:700;color:#0b7a76}
+		.repos span{color:#5a6079;margin-left:10px}
 		.soft{background:#e6f5f4}
 		.job.noimg{grid-template-columns:1fr}
 		.job .tags{color:#0b7a76;font-weight:700;margin-bottom:6px}
