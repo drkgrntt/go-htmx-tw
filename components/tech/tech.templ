@@ -72,20 +72,20 @@ templ TechPage() {
 			</div>
 			<dl class="stack" aria-label="Technical skills">
 				<div>
-					<dt>Services</dt>
-					<dd>Go, Node.js, C#/.NET, Ruby on Rails</dd>
+					<dt>Languages</dt>
+					<dd>Go, TypeScript, C#, Ruby, SQL</dd>
 				</div>
 				<div>
-					<dt>Data</dt>
-					<dd>PostgreSQL, SQL, GraphQL, REST</dd>
+					<dt>Frameworks</dt>
+					<dd>Node.js, .NET, Rails, React, Next.js</dd>
 				</div>
 				<div>
-					<dt>Interfaces</dt>
-					<dd>TypeScript, React</dd>
+					<dt>Data and APIs</dt>
+					<dd>PostgreSQL, SQL Server, REST, GraphQL, WebSockets, MCP</dd>
 				</div>
 				<div>
 					<dt>Integrations</dt>
-					<dd>Stripe, Twilio, SendGrid, WebSockets</dd>
+					<dd>Stripe, Twilio, SendGrid</dd>
 				</div>
 			</dl>
 		</div>
@@ -140,8 +140,8 @@ templ TechPage() {
 			)
 		</div>
 	</section>
-	<section id="ai">
-		<div class="w ai">
+	<section class="soft ai" id="ai">
+		<div class="w">
 			<h2>How I use AI</h2>
 			<p>
 				I use AI coding agents every day, but behind process, not instead of it. Each
@@ -162,7 +162,7 @@ templ TechPage() {
 			</ul>
 		</div>
 	</section>
-	<section class="soft" id="work">
+	<section id="work">
 		<div class="w">
 			<h2>Selected work</h2>
 			@project(
@@ -199,7 +199,7 @@ templ TechPage() {
 			)
 		</div>
 	</section>
-	<section id="people">
+	<section class="soft" id="people">
 		<div class="w">
 			<h2>What colleagues say</h2>
 			<div class="quotes">
@@ -210,7 +210,7 @@ templ TechPage() {
 			</div>
 		</div>
 	</section>
-	<section class="ask" id="contact">
+	<section class="plain" id="contact">
 		<div class="w">
 			<h2>Get in touch</h2>
 			<p class="lead">Send a note and I will reply by email.</p>
@@ -274,6 +274,7 @@ templ styles() {
 		.repos li{padding:12px 0;border-top:2px solid #101426}
 		.repos a{font-weight:700;color:#0b7a76}
 		.repos span{color:#5a6079;margin-left:10px}
+		.plain{background:#fff}
 		.soft{background:#e6f5f4}
 		.job.noimg{grid-template-columns:1fr}
 		.job .tags{color:#0b7a76;font-weight:700;margin-bottom:6px}
