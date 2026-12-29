@@ -133,3 +133,14 @@ func TestAccessibilityPageIsNotLinkedFromThePublicPages(t *testing.T) {
 		}
 	}
 }
+
+// The first "tight" section follows the hero directly, so it needs its own top
+// padding or its heading touches the hero's edge.
+func TestFirstSectionAfterTheHeroHasTopPadding(t *testing.T) {
+	for _, path := range []string{"/", "/tech"} {
+		_, body := get(t, path)
+		if !strings.Contains(body, ".hero+section.tight{padding-top:64px}") {
+			t.Errorf("%s: no top padding rule for the section right after the hero", path)
+		}
+	}
+}
