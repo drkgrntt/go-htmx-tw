@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-The Go backend for derekgarnett.com — a Fiber (`gofiber/fiber/v2`) server rendering `templ` components server-side, sprinkled with HTMX on the frontend and hand-written CSS (no Tailwind, no build step) for styling. It serves a personal landing page, a `/tech` page for recruiters, a contact form (emails via Mailgun), and an email reply-relay (see below) that lets `*@derekgarnett.com` aliases forward to a personal inbox and reply back out without exposing it.
+The Go backend for derekgarnett.com — a Fiber (`gofiber/fiber/v2`) server rendering `templ` components server-side, sprinkled with HTMX on the frontend and hand-written CSS (no Tailwind, no build step) for styling. It serves a personal landing page, a `/tech` page for recruiters, an unlinked `/accessibility` page for the accessibility-check outreach (noindex, no price; the test in `controllers/landing_test.go` keeps it unlinked from `/` and `/tech`), a contact form (emails via Mailgun), and an email reply-relay (see below) that lets `*@derekgarnett.com` aliases forward to a personal inbox and reply back out without exposing it.
 
 ## Commands
 
@@ -58,7 +58,7 @@ Request flow: `main.go` → `controllers.InitializeControllers` → per-feature 
 
 - **`controllers/`** — one file per feature area (`landing`, `contact`, `utils`). Each defines a `New*Controller(views, api fiber.Router)` that registers both HTML view routes (under `views`, the root group) and JSON/form API routes (under `api`, mounted at `/api`). `controller.go` wires them all together in `registerRoutes` and also exposes `/metrics` (Fiber monitor) and, non-production only, `/routes` (dumps the full route table as JSON).
 - **`handlers/`** — thin adapters that call into `templ` components and wrap them via `adaptor.HTTPHandler(templ.Handler(...))` to satisfy Fiber's handler signature. Controllers call handlers to render full pages; handlers take no persistence responsibility themselves.
-- **`components/`** — `templ` templates, one subdirectory per feature (`theme`, `landing`, `tech`, `contact`). Each `.templ` file has a generated `*_templ.go` sibling — **never edit the generated file directly**; edit the `.templ` and run `templ generate`. `theme.Styles()` holds the CSS shared by the home page and `/tech` (one typeface, blue and yellow); each page is a standalone document that adds its own rules after it. `components/tech` also keeps the page tests' expectations in `controllers/landing_test.go`. Images live in `static/`, embedded into the binary and served at `/static`.
+- **`components/`** — `templ` templates, one subdirectory per feature (`theme`, `landing`, `tech`, `accessibility`, `contact`). Each `.templ` file has a generated `*_templ.go` sibling — **never edit the generated file directly**; edit the `.templ` and run `templ generate`. `theme.Styles()` holds the CSS shared by the home page and `/tech` (one typeface, blue and yellow); each page is a standalone document that adds its own rules after it. `components/tech` also keeps the page tests' expectations in `controllers/landing_test.go`. Images live in `static/`, embedded into the binary and served at `/static`.
 - **`models/`** — plain structs with `db:"..."` struct tags for `sqlx` scanning, plus view-helper methods called directly from templates.
 - **`database/`** — `Connect()` opens the `sqlx` Postgres connection into a package-level `*sqlx.DB` (`database.GetDatabase()`) and immediately calls `Migrate()`, which runs an idempotent `CREATE TABLE IF NOT EXISTS` schema string. There is no migration framework — schema changes are made by editing `database/migrate.go`'s `schema` string directly.
 - **`utils/`** — config loading, a `LogFatalError` helper (many call sites `log.Fatal` on error rather than returning it — this is existing style, not something to silently "fix" unless asked), and small map helpers. The contact form (`controllers/contact.go`) and `/api/utils/log` no longer `log.Fatal`: they log, answer with an error status and keep serving. `/api/utils/log` emails a debug message to the owner and needs the `X-Log-Secret` header to match `LOG_SECRET`; with that unset it answers 404 to everyone. The contact form is validated, has a honeypot (`company_url`) and a per-IP limit of 5 per 10 minutes (`clientIP` trusts `X-Real-IP` / `X-Forwarded-For` only from loopback), and has tests in `controllers/contact_test.go`.
@@ -82,3 +82,12 @@ This depends on one-time Mailgun configuration that lives outside the codebase, 
    - It catches both fresh mail to any alias and replies to `relay+<id>@` addresses — `handleWebhook` tells them apart by the `relay+` recipient prefix, so no second route is needed.
 
 Reuses `MG_DOMAIN`, `MG_API_KEY`, and `RECIPIENT_EMAIL`, plus one new var: `MG_WEBHOOK_SIGNING_KEY` (see above).
+
+## Cold outreach (accessibility pilot)
+
+Opt-out and send tooling for a small cold-email pilot. Plan and results live in the hq repo (`business/a11y-outreach-plan.md`).
+
+- **Table** `outreach_contacts` (in `database/migrate.go`, created at startup like the rest). `token` is the secret in each email's opt-out link. `opted_out` is final.
+- **Routes** `GET /optout/:token` (shows a button, changes nothing) and `POST /optout/:token` (opts out; also accepts the one-click `List-Unsubscribe=One-Click` post). Public on purpose, the same answer for any token. GET and POST have separate, generous rate limits so a mail scanner opening every link can't block a real opt-out. `controllers/optout.go`.
+- **CLI** `go run ./cmd/outreach import|send|optout|status`. `send` is a dry run unless given `--send`. Rules (cap, opt-out re-check, link and postal address in every email) live in `outreach/`. Needs `OUTREACH_FROM`, `OUTREACH_POSTAL_ADDRESS`, `OUTREACH_BASE_URL`, optional `OUTREACH_DAILY_CAP` and `OUTREACH_GAP_SECONDS`.
+- **Tests** `models/outreach_db_test.go` needs `OUTREACH_TEST_DSN` pointing at a throwaway Postgres (it skips otherwise, and empties `outreach_contacts`).

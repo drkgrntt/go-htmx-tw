@@ -30,6 +30,28 @@ CREATE TABLE IF NOT EXISTS email_relays (
 );
 `
 
+// OutreachSchema is the cold-outreach table, kept separate so tests can create it alone.
+var OutreachSchema = `
+-- Cold-outreach contacts for the accessibility pilot (see outreach/ and
+-- controllers/optout.go). token is the secret in each email's opt-out link;
+-- status moves new -> sent -> opted_out, and opted_out is final. email and
+-- token are UNIQUE, which also gives the lookups their indexes.
+CREATE TABLE IF NOT EXISTS outreach_contacts (
+	id UUID PRIMARY KEY NOT NULL DEFAULT uuid_generate_v4(),
+	email VARCHAR(255) NOT NULL UNIQUE,
+	entity VARCHAR(255) NOT NULL DEFAULT '',
+	site_url VARCHAR(500) NOT NULL DEFAULT '',
+	subject VARCHAR(998) NOT NULL DEFAULT '',
+	body TEXT NOT NULL DEFAULT '',
+	token VARCHAR(64) NOT NULL UNIQUE,
+	status VARCHAR(20) NOT NULL DEFAULT 'new' CHECK (status IN ('new', 'sent', 'opted_out')),
+	sent_at TIMESTAMPTZ,
+	opted_out_at TIMESTAMPTZ,
+	created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+`
+
 func Migrate() {
 	db.MustExec(schema)
+	db.MustExec(OutreachSchema)
 }

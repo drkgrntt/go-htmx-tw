@@ -74,3 +74,56 @@ func TestHomePageStillRendersAndLinksToTech(t *testing.T) {
 		}
 	}
 }
+
+func TestAccessibilityPageDescribesTheOfferWithoutAPrice(t *testing.T) {
+	status, body := get(t, "/accessibility")
+	if status != 200 {
+		t.Fatalf("status = %d, want 200", status)
+	}
+	for _, want := range []string{
+		`<html lang="en">`,
+		"<title>Website accessibility checks for local governments",
+		"WCAG 2.1 AA",
+		"April 26, 2028",
+		"Free sample",
+		"quoted up front",
+		`<meta name="robots" content="noindex"`,
+		`hx-post="/api/contact"`,
+		`for="a11y-email"`,
+		`name="company_url"`,
+		"I can make the fixes myself",
+		"<main",
+	} {
+		if !strings.Contains(body, want) {
+			t.Errorf("/accessibility is missing %q", want)
+		}
+	}
+	if n := strings.Count(body, "<h1"); n != 1 {
+		t.Errorf("h1 count = %d, want 1", n)
+	}
+	// The first message and this page stay price-free; the number is for the reply.
+	for _, banned := range []string{"$1,000", "1000", "compliant.", "guarantee"} {
+		if strings.Contains(body, banned) {
+			t.Errorf("/accessibility must not contain %q", banned)
+		}
+	}
+	// The page takes contact through the form, and the opt-out lives in the emails.
+	for _, banned := range []string{"mailto:", "tel:", "STOP"} {
+		if strings.Contains(body, banned) {
+			t.Errorf("/accessibility must not contain %q", banned)
+		}
+	}
+	// A zoom-blocking viewport is the exact fault this page warns about.
+	if strings.Contains(body, "maximum-scale") || strings.Contains(body, "user-scalable") {
+		t.Error("viewport must not block zoom")
+	}
+}
+
+func TestAccessibilityPageIsNotLinkedFromThePublicPages(t *testing.T) {
+	for _, path := range []string{"/", "/tech"} {
+		_, body := get(t, path)
+		if strings.Contains(body, "/accessibility") {
+			t.Errorf("%s links to /accessibility; the page must stay unlinked", path)
+		}
+	}
+}
