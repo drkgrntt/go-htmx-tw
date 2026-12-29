@@ -91,7 +91,7 @@ func TestAccessibilityPageDescribesTheOfferWithoutAPrice(t *testing.T) {
 		`hx-post="/api/contact"`,
 		`for="a11y-email"`,
 		`name="company_url"`,
-		"I can make the fixes myself",
+		"help making the fixes",
 		"<main",
 	} {
 		if !strings.Contains(body, want) {
@@ -109,6 +109,12 @@ func TestAccessibilityPageDescribesTheOfferWithoutAPrice(t *testing.T) {
 	}
 	// The page takes contact through the form, and the opt-out lives in the emails.
 	for _, banned := range []string{"mailto:", "tel:", "STOP"} {
+		if strings.Contains(body, banned) {
+			t.Errorf("/accessibility must not contain %q", banned)
+		}
+	}
+	// The page sells; the limits of the work live in the engagement letter, not here.
+	for _, banned := range []string{"lawyer", "certify", "Good to know"} {
 		if strings.Contains(body, banned) {
 			t.Errorf("/accessibility must not contain %q", banned)
 		}
