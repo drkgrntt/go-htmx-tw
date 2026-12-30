@@ -91,3 +91,15 @@ Opt-out and send tooling for a small cold-email pilot. Plan and results live in 
 - **Routes** `GET /optout/:token` (shows a button, changes nothing) and `POST /optout/:token` (opts out; also accepts the one-click `List-Unsubscribe=One-Click` post). Public on purpose, the same answer for any token. GET and POST have separate, generous rate limits so a mail scanner opening every link can't block a real opt-out. `controllers/optout.go`.
 - **CLI** `go run ./cmd/outreach import|send|optout|status`. `send` is a dry run unless given `--send`. Rules (cap, opt-out re-check, link and postal address in every email) live in `outreach/`. Needs `OUTREACH_FROM`, `OUTREACH_POSTAL_ADDRESS`, `OUTREACH_BASE_URL`, optional `OUTREACH_DAILY_CAP` and `OUTREACH_GAP_SECONDS`.
 - **Tests** `models/outreach_db_test.go` needs `OUTREACH_TEST_DSN` pointing at a throwaway Postgres (it skips otherwise, and empties `outreach_contacts`).
+
+## Free-sample requests (accessibility pilot)
+
+A form on `/accessibility` where a visitor gives a site address and an email to get a free sample review. Phase 0 of the plan in the hq repo (`business/a11y-checker-design.md`): the site never fetches or scans anything; I run the check by hand.
+
+- **Route** `POST /api/accessibility/sample` (`controllers/sample.go`), public on purpose. Honeypot `company_url`, a per-IP limit of 3 per 10 minutes, no login and no owner data. `models.ParseSiteHost` reduces what was typed to a bare public domain name (no IPs, single names, reserved suffixes, logins or spaces), and the email must be a plain address.
+- **Table** `sample_requests` (`database.SampleRequestSchema`, created at startup). One row per email and host (`UNIQUE (email, host)`, so repeats change nothing). `status` is moved by hand: `new`, `sent`, `closed`. Read new ones with `SELECT * FROM sample_requests WHERE status = 'new';`.
+- **Notice** an email to `RECIPIENT_EMAIL` for each new row, sent in the background, with a fixed subject (visitor text only in the body). If it fails the row is still saved and the visitor still sees success.
+- **Follow-up** a requester who is not already an `outreach_contacts` row needs one (with its opt-out link) before I email them the sample. If that row is `opted_out`, send nothing: anyone can type someone else's email into the form.
+- **Limits** 3 per 10 minutes per visitor (IPv6 counted per /64), and 50 requests a day in total (in memory, so a restart resets it). Emails are plain ASCII only; paste them quoted into any command anyway.
+- **Tests** `controllers/sample_test.go`, `models/sample_request_test.go` (the DB test needs `OUTREACH_TEST_DSN`, like the outreach ones).
+

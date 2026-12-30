@@ -54,4 +54,20 @@ CREATE TABLE IF NOT EXISTS outreach_contacts (
 func Migrate() {
 	db.MustExec(schema)
 	db.MustExec(OutreachSchema)
+	db.MustExec(SampleRequestSchema)
 }
+
+// SampleRequestSchema is the free-sample request table, kept separate so tests can create it alone.
+var SampleRequestSchema = `
+-- Free-sample requests from the form on /accessibility (see controllers/sample.go).
+-- One row per email and site; UNIQUE (email, host) stops repeat submissions and
+-- backs the lookup. status is for me to move by hand: new -> sent or closed.
+CREATE TABLE IF NOT EXISTS sample_requests (
+	id UUID PRIMARY KEY NOT NULL DEFAULT uuid_generate_v4(),
+	email VARCHAR(255) NOT NULL,
+	host VARCHAR(253) NOT NULL,
+	status VARCHAR(20) NOT NULL DEFAULT 'new' CHECK (status IN ('new', 'sent', 'closed')),
+	created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+	UNIQUE (email, host)
+);
+`
