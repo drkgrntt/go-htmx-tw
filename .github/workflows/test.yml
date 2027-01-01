@@ -1,0 +1,43 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    # The database tests skip without this. They empty their tables, so it must
+    # only ever point at a throwaway database.
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      OUTREACH_TEST_DSN: postgres://postgres:ci@localhost:5432/postgres?sslmode=disable
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      # Same version as the library in go.mod and the Dockerfile.
+      - run: go run github.com/a-h/templ/cmd/templ@v0.3.1020 generate
+      - run: go build ./...
+      - run: go vet ./...
+      # One package at a time: the database tests share the database.
+      - run: go test -p 1 ./...
+      # Fails on a known vulnerability that the code can reach.
+      - run: go install golang.org/x/vuln/cmd/govulncheck@latest
+      - run: govulncheck ./...
