@@ -36,6 +36,9 @@ func main() {
 	// A panic in one request must not take the whole site down.
 	app.Use(recover.New())
 
+	// First: a compressed body is decompressed with no size limit.
+	app.Use(controllers.NoContentEncoding)
+
 	app.Use("/static", filesystem.New(filesystem.Config{
 		Root:       http.FS(staticFiles),
 		PathPrefix: "static",

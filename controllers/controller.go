@@ -4,7 +4,6 @@ import (
 	"github.com/drkgrntt/htmx-test/utils"
 	"github.com/gofiber/fiber/v2"
 	"github.com/gofiber/fiber/v2/middleware/logger"
-	"github.com/gofiber/fiber/v2/middleware/monitor"
 )
 
 type Initializer interface {
@@ -25,7 +24,6 @@ func InitializeControllers(app *fiber.App) {
 
 func (c *Controller) registerRoutes(app *fiber.App) {
 	views := app.Group("/")
-	views.Get("metrics", monitor.New())
 
 	api := app.Group("/api")
 	api.Use(logger.New())
