@@ -3,6 +3,7 @@ package handlers
 import (
 	"github.com/a-h/templ"
 	"github.com/drkgrntt/htmx-test/components/accessibility"
+	"github.com/drkgrntt/htmx-test/components/apps"
 	"github.com/drkgrntt/htmx-test/components/landing"
 	"github.com/drkgrntt/htmx-test/components/tech"
 	"github.com/gofiber/fiber/v2"
@@ -19,4 +20,8 @@ func TechPage(c *fiber.Ctx) error {
 
 func AccessibilityPage(c *fiber.Ctx) error {
 	return adaptor.HTTPHandler(templ.Handler(accessibility.Page(c)))(c)
+}
+
+func AppsPage(c *fiber.Ctx) error {
+	return adaptor.HTTPHandler(templ.Handler(apps.Page(c)))(c)
 }

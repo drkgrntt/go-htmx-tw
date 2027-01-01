@@ -143,23 +143,34 @@ templ TechPage() {
 	<section class="soft ai" id="ai">
 		<div class="w">
 			<h2>How I use AI</h2>
+			<p>AI agents write much of my code. I own the plan, the review and what ships.</p>
+			<ul class="how">
+				<li><strong>Plan first.</strong> Anything vague gets written acceptance criteria before code.</li>
+				<li><strong>Tests that can fail.</strong> New behavior gets a test. For guards like auth, I break the code to watch the test go red.</li>
+				<li><strong>Fresh eyes.</strong> Bigger changes get reviewed by an agent that didn't write them.</li>
+				<li><strong>Proof before shipping.</strong> Build, tests and a browser check, then logs and the live URL after deploy. Merging and deploying stay my call.</li>
+			</ul>
 			<p>
-				I use AI coding agents every day, but behind process, not instead of it. Each
-				change starts with a plan and gets tests written first (I break the code on
-				purpose to prove the tests can fail), then an independent review. Anything
-				touching auth or user data also gets a security audit.
+				My <a href="https://github.com/drkgrntt/claude-config" target="_blank" rel="noopener noreferrer">rules, skills and agents</a> are public.
 			</p>
 			<p>
-				To check that it holds up on real software, I built and run my own books, CRM
-				and application tracker that way. They are Go and Postgres apps that expose
-				their tools over MCP, so I operate them by asking Claude. Each keeps users'
-				data separate, with tests that prove it.
+				What it got me: four Go and Postgres apps, all started within two weeks in
+				December 2026, with more than 500 tests. I moved my books off FreshBooks two
+				days after Ledger's first commit. Then I pulled the common code (login,
+				sessions, security) into one library all four use, with tests proving
+				nothing changed.
+			</p>
+			<p>
+				The apps expose their tools over MCP, so I operate them by asking Claude.
+				Each keeps users' data separate, with tests that prove it.
 			</p>
 			<ul class="repos">
 				<li><a href="https://github.com/drkgrntt/ledger" target="_blank" rel="noopener noreferrer">Ledger</a> <span>time, invoices and expenses</span></li>
 				<li><a href="https://github.com/drkgrntt/pipeline" target="_blank" rel="noopener noreferrer">Pipeline</a> <span>leads, contacts and follow-ups</span></li>
 				<li><a href="https://github.com/drkgrntt/job-tracker" target="_blank" rel="noopener noreferrer">Application tracker</a> <span>applications, documents and notes</span></li>
+				<li><a href="https://github.com/drkgrntt/desk" target="_blank" rel="noopener noreferrer">Desk</a> <span>feedback and tasks</span></li>
 			</ul>
+			<p class="more"><a href="/apps">See the apps and ask for a demo</a></p>
 		</div>
 	</section>
 	<section id="work">
@@ -270,10 +281,15 @@ templ styles() {
 		.role ul{padding-left:1.1rem}
 		.role li{margin-bottom:10px}
 		.ai p{max-width:62ch;margin-bottom:16px}
+		.ai p a{font-weight:700;color:#0b7a76}
+		.how{max-width:62ch;margin:0 0 16px;padding-left:1.1rem}
+		.how li{margin-bottom:8px}
 		.repos{list-style:none;padding:0;margin-top:20px;max-width:62ch}
 		.repos li{padding:12px 0;border-top:2px solid #101426}
 		.repos a{font-weight:700;color:#0b7a76}
 		.repos span{color:#5a6079;margin-left:10px}
+		.ai .more{margin:16px 0 0}
+		.more a{font-weight:700;color:#0b7a76}
 		.plain{background:#fff}
 		.soft{background:#e6f5f4}
 		.job.noimg{grid-template-columns:1fr}

@@ -21,6 +21,8 @@ func (c *LandingController) registerViewRoutes(views fiber.Router) {
 	views.Get("/tech", handlers.TechPage)
 	// Public on purpose and linked from nowhere: outreach recipients get the URL.
 	views.Get("/accessibility", handlers.AccessibilityPage)
+	// Public, linked from /tech.
+	views.Get("/apps", handlers.AppsPage)
 	// The music page is gone; old links land on the home page.
 	views.Get("/music", func(c *fiber.Ctx) error { return c.Redirect("/", fiber.StatusMovedPermanently) })
 }

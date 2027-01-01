@@ -1,0 +1,119 @@
+package apps
+
+import (
+	"fmt"
+	"github.com/drkgrntt/htmx-test/components/theme"
+	"github.com/gofiber/fiber/v2"
+)
+
+type app struct {
+	Name, Tagline, Text, Image, Alt, Demo, Source string
+}
+
+var list = []app{
+	{
+		"Ledger", "Books for a small service business",
+		"Log time, turn it into invoices, and keep expenses and mileage beside them. The dashboard shows what came in, what went out and who still owes you.",
+		"/static/img/app-ledger.jpg", "Ledger dashboard: income, expenses and net for the month and year, then unbilled, outstanding and overdue amounts",
+		"https://ledger.derekgarnett.com/request-access", "https://github.com/drkgrntt/ledger",
+	},
+	{
+		"Pipeline", "Leads and follow-ups",
+		"Companies, contacts and leads by stage, with reminders for who to get back to this week. Built for someone who sells their own work and forgets to follow up.",
+		"/static/img/app-pipeline.jpg", "Pipeline home page: follow-ups due this week above lead counts and totals for each stage",
+		"https://pipeline.derekgarnett.com/request-access", "https://github.com/drkgrntt/pipeline",
+	},
+	{
+		"Desk", "Feedback and tasks",
+		"A feedback link on your sites drops messages into one inbox. Sort them onto a board of to do, doing and done, across every project you look after.",
+		"/static/img/app-desk.jpg", "Desk board with To do, Doing and Done columns of tasks from several projects",
+		"https://desk.derekgarnett.com/request-access", "https://github.com/drkgrntt/desk",
+	},
+	{
+		"Application tracker", "Applications and follow-ups",
+		"Every application with its status, contact and follow-up date, plus the documents you sent. Keep a record of wins from past jobs for the next time you need them.",
+		"/static/img/app-tracker.jpg", "Application tracker: follow-up dates above a count of applications at each stage",
+		"https://jobs.derekgarnett.com/request-access", "https://github.com/drkgrntt/job-tracker",
+	},
+}
+
+// Page is the whole document for /apps.
+templ Page(c *fiber.Ctx) {
+	<!DOCTYPE html>
+	<html lang="en">
+		<head>
+			<meta charset="UTF-8"/>
+			<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+			<title>Apps I built | Derek Garnett</title>
+			<meta name="description" content="Four small web apps for running your own work: books, leads, feedback and applications. Ask for a demo."/>
+			<link rel="icon" type="image/png" sizes="32x32" href="/static/img/favicon-32.png"/>
+			<link rel="preconnect" href="https://fonts.googleapis.com"/>
+			<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+			<link
+				rel="stylesheet"
+				href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700;12..96,800&display=swap"
+			/>
+			@theme.Styles()
+			@styles()
+		</head>
+		<body>
+			<header class="hero">
+				<div class="w">
+					<nav aria-label="Site">
+						<a href="/">Derek Garnett</a>
+					</nav>
+					<h1>Small apps I built to run my own work.</h1>
+					<p>
+						No bloat, and each one can be run by asking Claude. Screenshots below use made-up data.
+					</p>
+				</div>
+			</header>
+			<main>
+				<section>
+					<div class="w">
+						for _, a := range list {
+							@card(a)
+						}
+					</div>
+				</section>
+			</main>
+			<footer>
+				<div class="w">
+					&copy; { fmt.Sprint(c.Locals("Year")) } Garnett Tech Solutions LLC.
+				</div>
+			</footer>
+		</body>
+	</html>
+}
+
+templ card(a app) {
+	<article class="job">
+		<div>
+			<h2>{ a.Name }</h2>
+			<p class="tags">{ a.Tagline }</p>
+			<p>{ a.Text }</p>
+			<p class="links">
+				<a class="btn" href={ templ.URL(a.Demo) }>Request a demo<span class="off"> of { a.Name }</span></a>
+				<a href={ templ.URL(a.Source) } target="_blank" rel="noopener noreferrer">Source<span class="off"> to { a.Name }</span></a>
+			</p>
+		</div>
+		<img src={ a.Image } alt={ a.Alt } width="1280" height="800" loading="lazy"/>
+	</article>
+}
+
+// styles are the rules only /apps needs, on top of theme.Styles.
+templ styles() {
+	<style>
+		header nav{justify-content:flex-start}
+		header nav a{text-decoration:none}
+		.hero .w{padding-bottom:64px}
+		h1{max-width:18ch;margin-top:28px}
+		.hero p{margin-bottom:0;max-width:44ch}
+		.job h2{font-size:1.8rem;margin-bottom:6px}
+		.tags{color:#0b7a76;font-weight:700;margin-bottom:8px}
+		.links{display:flex;gap:24px;align-items:center;flex-wrap:wrap;margin-top:18px;font-weight:700}
+		.job .btn{border:2px solid #101426}
+		.off{position:absolute;left:-9999px}
+		footer{border-top:1px solid #d5d8e2}
+	</style>
+}

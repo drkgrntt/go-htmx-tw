@@ -41,6 +41,11 @@ func TestTechPageShowsTheEngineeringWork(t *testing.T) {
 		"Serviam Care Network",
 		`id="contactForm"`,
 		`href="/"`,
+		`href="/apps"`,
+		`href="https://github.com/drkgrntt/desk"`,
+		`href="https://github.com/drkgrntt/claude-config"`,
+		"Tests that can fail",
+		"one library all four use",
 	} {
 		if !strings.Contains(body, want) {
 			t.Errorf("/tech is missing %q", want)
@@ -146,5 +151,32 @@ func TestFirstSectionAfterTheHeroHasTopPadding(t *testing.T) {
 		if !strings.Contains(body, ".hero+section.tight{padding-top:64px}") {
 			t.Errorf("%s: no top padding rule for the section right after the hero", path)
 		}
+	}
+}
+
+func TestAppsPageDescribesEachAppWithADemoRequestLink(t *testing.T) {
+	status, body := get(t, "/apps")
+	if status != 200 {
+		t.Fatalf("status = %d, want 200", status)
+	}
+	for _, want := range []string{
+		`<html lang="en">`,
+		"<title>Apps I built | Derek Garnett</title>",
+		`href="https://ledger.derekgarnett.com/request-access"`,
+		`href="https://pipeline.derekgarnett.com/request-access"`,
+		`href="https://desk.derekgarnett.com/request-access"`,
+		`href="https://jobs.derekgarnett.com/request-access"`,
+		`src="/static/img/app-ledger.jpg"`,
+		`src="/static/img/app-pipeline.jpg"`,
+		`src="/static/img/app-desk.jpg"`,
+		`src="/static/img/app-tracker.jpg"`,
+		"made-up data",
+	} {
+		if !strings.Contains(body, want) {
+			t.Errorf("/apps is missing %q", want)
+		}
+	}
+	if n := strings.Count(body, "<h1"); n != 1 {
+		t.Errorf("h1 count = %d, want 1", n)
 	}
 }
